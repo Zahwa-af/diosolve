@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Tentang Aplikasi{% endblock %}
+{% block content %}
+<header class="page-head">
+  <span class="page-icon">{{ ui.icon("info") }}</span>
+  <div>
+    <h1>Tentang DioSolve</h1>
+    <p><strong>DioSolve (Diophantine and Congruence Solver)</strong> adalah aplikasi web untuk menyelesaikan Persamaan Diophantine dan Sistem Kongruensi, lengkap dengan penjelasan proses perhitungan dari awal sampai hasil akhir.</p>
+  </div>
+</header>
+
+<div class="about-grid">
+  <section class="card about-topic" aria-labelledby="topik-title">
+    <h2 id="topik-title" class="topic-quote">Solver Cerdas Persamaan Diophantine dan Sistem Kongruensi dengan Penjelasan Langkah demi Langkah</h2>
+    <p>Topik KC-5 pada proyek PKM-KC (Karsa Cipta) mata kuliah Teori Bilangan. Seluruh fitur utamanya berlandaskan Algoritma Euclid, Identitas Bezout, dan Chinese Remainder Theorem.</p>
+  </section>
+
+  <section class="card" aria-labelledby="tujuan-title">
+    <h2 id="tujuan-title">{{ ui.icon("flag") }}Tujuan</h2>
+    <ul class="checklist">
+      <li>{{ ui.icon("check") }}<span>Menyelesaikan soal Diophantine dan sistem kongruensi secara otomatis.</span></li>
+      <li>{{ ui.icon("check") }}<span>Menampilkan setiap langkah dengan alasan, rumus, substitusi, perhitungan, dan kesimpulan.</span></li>
+      <li>{{ ui.icon("check") }}<span>Membantu siapa saja memahami <em>mengapa</em> sebuah jawaban benar, bukan hanya jawabannya.</span></li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="fitur-title">
+    <h2 id="fitur-title">{{ ui.icon("calc") }}Fitur</h2>
+    <dl class="feature-list">
+      <div><dt><a href="/diophantine">Persamaan Diophantine</a></dt><dd>FPB (Euclid), syarat <var>d</var> | <var>c</var>, Bezout, solusi khusus, solusi umum, dan solusi bulat positif.</dd></div>
+      <div><dt><a href="/kongruensi">Sistem Kongruensi</a></dt><dd>CRT klasik untuk modulus relatif prima; CRT umum beserta deteksi sistem tanpa solusi.</dd></div>
+      <div><dt><a href="/panduan">Panduan Materi</a></dt><dd>Teori, rumus, dan contoh hitungan manual.</dd></div>
+      <div><dt>Hasil siap dibagikan</dt><dd>Salin jawaban atau cetak / simpan seluruh penyelesaian sebagai PDF.</dd></div>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="benar-title">
+    <h2 id="benar-title">{{ ui.icon("shield") }}Bagaimana kebenaran hasil dijaga</h2>
+    <ul class="checklist">
+      <li>{{ ui.icon("check") }}<span>Semua perhitungan memakai bilangan bulat Python tanpa pembulatan, sehingga tetap tepat untuk bilangan besar.</span></li>
+      <li>{{ ui.icon("check") }}<span>Setiap hasil memuat langkah verifikasi: solusi disubstitusikan kembali ke soal.</span></li>
+      <li>{{ ui.icon("check") }}<span>Pengujian otomatis membandingkan solver dengan contoh hitungan manual dan dengan pencarian <em>brute force</em> pada puluhan ribu persamaan serta sistem kongruensi.</span></li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="tek-title">
+    <h2 id="tek-title">{{ ui.icon("code") }}Teknologi</h2>
+    <dl class="feature-list">
+      <div><dt>Python + Flask</dt><dd>Logika matematika (Euclid, Bezout, CRT) dan server web.</dd></div>
+      <div><dt>HTML, CSS, JavaScript</dt><dd>Tampilan responsif, validasi input, dan interaksi formulir.</dd></div>
+      <div><dt>Tanpa layanan eksternal</dt><dd>Tidak memakai API berbayar maupun AI. Huruf Inter (lisensi SIL OFL) disimpan di dalam aplikasi.</dd></div>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="batas-title">
+    <h2 id="batas-title">{{ ui.icon("devices") }}Ruang lingkup</h2>
+    <ul class="plain-list">
+      <li>Persamaan linear dua variabel <var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>c</var>.</li>
+      <li>Sistem 2 sampai {{ max_rows }} kongruensi berbentuk <var>x</var> ≡ <var>a</var> (mod <var>m</var>), dengan <var>m</var> ≥ 2.</li>
+      <li>Setiap bilangan maksimal {{ max_digits }} digit.</li>
+      <li>Dapat dibuka di laptop maupun HP melalui browser.</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

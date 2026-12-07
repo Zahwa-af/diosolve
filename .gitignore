@@ -1,0 +1,20 @@
+# Lingkungan Python lokal (dibuat ulang oleh Render dari requirements.txt)
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# File rahasia dan catatan lokal: jangan pernah diunggah ke GitHub
+.env
+.env.*
+*.log
+
+# File sistem
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Berkas kerja alat desain (tangkapan layar, dll.)
+.impeccable/review/
+.impeccable/questions/
+.impeccable/mocks/

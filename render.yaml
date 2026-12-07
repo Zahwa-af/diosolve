@@ -1,0 +1,12 @@
+# Konfigurasi deploy DioSolve ke Render (https://render.com) memakai Blueprint.
+# Di dasbor Render: New > Blueprint > pilih repository ini > Deploy Blueprint.
+# Versi Python diambil dari file .python-version (3.12.10).
+services:
+  - type: web
+    name: diosolve
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --config gunicorn.conf.py app:app
+    healthCheckPath: /
+    autoDeployTrigger: commit

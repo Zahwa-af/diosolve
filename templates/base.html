@@ -1,0 +1,62 @@
+{% import "_macros.html" as ui %}<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="DioSolve menyelesaikan Persamaan Diophantine dan Sistem Kongruensi langkah demi langkah dengan Algoritma Euclid, Identitas Bezout, dan Chinese Remainder Theorem.">
+  <meta name="theme-color" content="#0c1230">
+  <title>{% block title %}DioSolve{% endblock %} · DioSolve</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=version) }}">
+</head>
+<body data-page="{{ active }}">
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <a class="brand" href="/">
+      {{ ui.logo_mark() }}
+      <span class="brand-text"><span class="brand-name">DioSolve</span><span class="brand-sub">Diophantine &amp; Congruence Solver</span></span>
+    </a>
+    <nav>
+      <ul class="side-nav">
+        {%- for key, href, label, icon_name in nav %}
+        <li><a href="{{ href }}"{% if key == active %} aria-current="page"{% endif %}>{{ ui.icon(icon_name) }}<span>{{ label }}</span></a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
+    <div class="side-foot">
+      <p>Dasar perhitungan</p>
+      <ul>
+        <li>{{ ui.icon("divide") }}Algoritma Euclid</li>
+        <li>{{ ui.icon("merge") }}Identitas Bezout</li>
+        <li>{{ ui.icon("cycle") }}Chinese Remainder Theorem</li>
+      </ul>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      {{ ui.logo_mark() }}
+      <span class="brand-name">DioSolve</span>
+    </a>
+    <span class="topbar-note">Euclid · Bezout · CRT</span>
+  </header>
+
+  <main id="main" class="main" tabindex="-1">
+    {% block content %}{% endblock %}
+    <footer class="page-foot">
+      <p>DioSolve v{{ version }} · Proyek PKM-KC Teori Bilangan (KC-5) · Semua perhitungan dikerjakan dengan algoritma matematika di server, tanpa AI eksternal.</p>
+    </footer>
+  </main>
+
+  <nav class="tabbar" aria-label="Navigasi utama">
+    {%- for key, href, label, icon_name in nav %}
+    <a href="{{ href }}"{% if key == active %} aria-current="page"{% endif %}>{{ ui.icon(icon_name) }}<span>{{ {"home": "Beranda", "diophantine": "Diophantine", "kongruensi": "Kongruensi", "panduan": "Panduan", "tentang": "Tentang"}[key] }}</span></a>
+    {%- endfor %}
+  </nav>
+
+  <div class="toasts" aria-live="assertive" aria-atomic="true"></div>
+  <script src="{{ url_for('static', filename='js/main.js', v=version) }}" defer></script>
+</body>
+</html>

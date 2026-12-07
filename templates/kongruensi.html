@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Sistem Kongruensi{% endblock %}
+{% block content %}
+<header class="page-head">
+  <span class="page-icon is-cyan">{{ ui.icon("cycle") }}</span>
+  <div>
+    <h1>Sistem Kongruensi</h1>
+    <p>Cari <var>x</var> yang memenuhi semua kongruensi <var>x</var> ≡ <var>a</var>ᵢ (mod <var>m</var>ᵢ) sekaligus dengan Chinese Remainder Theorem. Isi {{ min_rows }} sampai {{ max_rows }} kongruensi.</p>
+  </div>
+</header>
+
+{%- set placeholders = [("2", "3"), ("3", "5"), ("2", "7"), ("1", "11")] %}
+<section class="card solver-panel" aria-labelledby="form-title" id="soal">
+  <h2 id="form-title" class="sr-only">Masukkan sistem kongruensi</h2>
+  {{ ui.error_box(errors) }}
+  <form class="solver-form" method="get" action="/kongruensi#hasil" novalidate data-solver="kongruensi"
+        data-min="{{ min_rows }}" data-max="{{ max_rows }}">
+    <div class="cong-head" aria-hidden="true">
+      <span></span><span></span><span>Sisa <var>a</var></span><span></span><span>Modulus <var>m</var></span>
+    </div>
+    <ol class="cong-rows">
+      {%- for a, m in rows %}
+      {%- set i = loop.index %}
+      <li class="cong-row">
+        <span class="row-num">{{ i }}</span>
+        <span class="glue">{{ "x ≡"|m }}</span>
+        <div class="field{% if 'a' ~ i in error_fields %} has-error{% endif %}">
+          <input name="a" type="number" step="1" value="{{ a }}" autocomplete="off"
+                 placeholder="{{ 'mis. ' ~ placeholders[i - 1][0] if i <= placeholders|length else '' }}"
+                 aria-label="Sisa a kongruensi ke-{{ i }}" data-label="Sisa a pada kongruensi ke-{{ i }}" data-maxdigits="{{ max_digits }}"
+                 {% if 'a' ~ i in error_fields %}aria-invalid="true"{% endif %}>
+        </div>
+        <span class="glue">(mod</span>
+        <div class="field{% if 'm' ~ i in error_fields %} has-error{% endif %}">
+          <input name="m" type="number" step="1" min="2" value="{{ m }}" autocomplete="off"
+                 placeholder="{{ 'mis. ' ~ placeholders[i - 1][1] if i <= placeholders|length else '' }}"
+                 aria-label="Modulus m kongruensi ke-{{ i }}" data-label="Modulus m pada kongruensi ke-{{ i }}" data-maxdigits="{{ max_digits }}" data-min="2"
+                 {% if 'm' ~ i in error_fields %}aria-invalid="true"{% endif %}>
+        </div>
+        <span class="glue">)</span>
+        <button class="icon-btn" type="button" data-action="remove-row" aria-label="Hapus kongruensi ke-{{ i }}" title="Hapus">{{ ui.icon("trash") }}</button>
+      </li>
+      {%- endfor %}
+    </ol>
+    <button class="btn btn-soft add-row" type="button" data-action="add-row">{{ ui.icon("plus") }}Tambah kongruensi</button>
+
+    <div class="preview" id="system-help">
+      <span class="preview-label">Sistem:</span>
+      <output class="preview-math preview-system" data-preview="kongruensi">{{ "x ≡ a₁ (mod m₁), x ≡ a₂ (mod m₂), …"|m }}</output>
+    </div>
+    <p class="hint">Sisa boleh negatif atau lebih besar dari modulus. Modulus harus bilangan bulat ≥ 2 (maks. {{ max_digits }} digit).</p>
+    <div class="form-actions">
+      <button class="btn btn-primary btn-lg" type="submit"><span class="spinner" aria-hidden="true"></span><span class="btn-label">Selesaikan</span>{{ ui.icon("arrow-right") }}</button>
+      <a class="btn btn-ghost" href="/kongruensi">{{ ui.icon("reset") }}Reset</a>
+    </div>
+  </form>
+  <div class="examples">
+    <p class="examples-title">Coba contoh soal:</p>
+    <div class="example-chips">
+      {% for ex in examples %}
+      <a class="chip" href="/kongruensi?{{ ex.query }}#hasil"><span class="chip-math">{% for part in ex.parts %}<span class="nowrap">{{ part|m }}</span>{% if not loop.last %}; {% endif %}{% endfor %}</span><span class="chip-note">{{ ex.note }}</span></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if solution %}
+  {% set edit_href = "#soal" %}
+  {% include "_solution.html" %}
+{% elif not errors %}
+<section class="empty-state" aria-label="Belum ada hasil">
+  <div class="empty-icon">{{ ui.icon("calc") }}</div>
+  <p><strong>Hasil penyelesaian akan muncul di sini.</strong> DioSolve memeriksa apakah modulus relatif prima. Jika ya, sistem diselesaikan dengan CRT klasik (<var>M</var>, <var>M</var>ᵢ, invers <var>y</var>ᵢ). Jika tidak, dipakai CRT umum yang juga mendeteksi sistem tanpa solusi.</p>
+</section>
+{% endif %}
+{% endblock %}

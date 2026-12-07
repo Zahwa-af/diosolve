@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <h1 id="hero-title">Solve Math. Understand Every&nbsp;Step.</h1>
+    <p class="hero-lead">DioSolve menyelesaikan Persamaan Diophantine dan Sistem Kongruensi secara otomatis, lalu menjelaskan setiap langkahnya: rumus, substitusi angka, perhitungan, alasan, sampai kesimpulan.</p>
+    <div class="hero-actions">
+      <a class="btn btn-light" href="/diophantine">{{ ui.icon("lattice") }}Persamaan Diophantine</a>
+      <a class="btn btn-outline-light" href="/kongruensi">{{ ui.icon("cycle") }}Sistem Kongruensi</a>
+    </div>
+  </div>
+
+  <figure class="hero-demo" aria-label="Contoh penyelesaian langsung dari solver">
+    <figcaption>
+      <span>Contoh langsung dari solver</span>
+      <a href="/diophantine?a=172&amp;b=20&amp;c=1000#hasil">Lihat lengkap {{ ui.icon("arrow-right") }}</a>
+    </figcaption>
+    <ol class="demo-lines">
+      {%- for tag, line in demo_lines %}
+      <li{% if loop.last %} class="demo-answer"{% endif %} style="--i: {{ loop.index0 }}"><span class="demo-tag">{{ tag }}</span><span class="demo-math">{{ line|m }}</span></li>
+      {%- endfor %}
+    </ol>
+  </figure>
+</section>
+
+<section class="solvers" aria-labelledby="solvers-title">
+  <h2 id="solvers-title" class="section-title">Pilih solver</h2>
+  <div class="solver-grid">
+    <article class="solver-card">
+      <div class="solver-card-head">
+        <span class="solver-icon">{{ ui.icon("lattice") }}</span>
+        <div>
+          <h3><a href="/diophantine">Persamaan Diophantine</a></h3>
+          <p class="solver-shape">{{ "ax + by = c"|m }}</p>
+        </div>
+      </div>
+      <p>Cari semua pasangan bilangan bulat (<var>x</var>, <var>y</var>) yang memenuhi persamaan linear dua variabel.</p>
+      <ul class="checklist">
+        <li>{{ ui.icon("check") }}<span>FPB dengan Algoritma Euclid</span></li>
+        <li>{{ ui.icon("check") }}<span>Cek keberadaan solusi (<var>d</var> | <var>c</var>)</span></li>
+        <li>{{ ui.icon("check") }}<span>Solusi awal dari Identitas Bezout</span></li>
+        <li>{{ ui.icon("check") }}<span>Solusi umum &amp; solusi positif</span></li>
+      </ul>
+      <div class="example-chips" aria-label="Contoh soal Diophantine">
+        {% for ex in dio_examples[:3] %}<a class="chip" href="/diophantine?{{ ex.query }}#hasil"><span class="chip-math">{{ ex.text|m }}</span></a>{% endfor %}
+      </div>
+      <a class="btn btn-primary" href="/diophantine">Buka solver {{ ui.icon("arrow-right") }}</a>
+    </article>
+
+    <article class="solver-card">
+      <div class="solver-card-head">
+        <span class="solver-icon is-cyan">{{ ui.icon("cycle") }}</span>
+        <div>
+          <h3><a href="/kongruensi">Sistem Kongruensi</a></h3>
+          <p class="solver-shape">{{ "x ≡ aᵢ (mod mᵢ)"|m }}</p>
+        </div>
+      </div>
+      <p>Cari bilangan <var>x</var> yang memenuhi beberapa kongruensi sekaligus, dari 2 sampai 8 persamaan.</p>
+      <ul class="checklist">
+        <li>{{ ui.icon("check") }}<span>Cek modulus relatif prima (Euclid)</span></li>
+        <li>{{ ui.icon("check") }}<span>Invers modulo dengan Bezout</span></li>
+        <li>{{ ui.icon("check") }}<span>Chinese Remainder Theorem</span></li>
+        <li>{{ ui.icon("check") }}<span>CRT umum &amp; deteksi tanpa solusi</span></li>
+      </ul>
+      <div class="example-chips" aria-label="Contoh sistem kongruensi">
+        {% for ex in crt_examples[:3] %}<a class="chip" href="/kongruensi?{{ ex.query }}#hasil">{{ ex.note }}</a>{% endfor %}
+      </div>
+      <a class="btn btn-primary" href="/kongruensi">Buka solver {{ ui.icon("arrow-right") }}</a>
+    </article>
+  </div>
+</section>
+
+<section class="theory-strip" aria-labelledby="theory-title">
+  <h2 id="theory-title" class="section-title">Tiga dasar teori di balik setiap jawaban</h2>
+  <div class="theory-cols">
+    <a class="theory" href="/panduan#euclid">
+      <span class="theory-name">{{ ui.icon("divide") }}Algoritma Euclid</span>
+      <span class="theory-formula">{{ "FPB(a, b) = FPB(b, r),  a = qb + r"|m }}</span>
+      <span class="theory-text">Menghitung FPB dengan pembagian berulang.</span>
+    </a>
+    <a class="theory" href="/panduan#bezout">
+      <span class="theory-name">{{ ui.icon("merge") }}Identitas Bezout</span>
+      <span class="theory-formula">{{ "au + bv = FPB(a, b)"|m }}</span>
+      <span class="theory-text">Menyatakan FPB sebagai kombinasi linear a dan b.</span>
+    </a>
+    <a class="theory" href="/panduan#crt">
+      <span class="theory-name">{{ ui.icon("cycle") }}Chinese Remainder Theorem</span>
+      <span class="theory-formula">{{ "x ≡ Σ aᵢMᵢyᵢ (mod M)"|m }}</span>
+      <span class="theory-text">Menggabungkan beberapa kongruensi menjadi satu.</span>
+    </a>
+  </div>
+</section>
+
+<section class="learn-links" aria-label="Halaman lainnya">
+  <a class="learn-link" href="/panduan">
+    <span class="learn-icon">{{ ui.icon("book") }}</span>
+    <span><strong>Panduan Materi</strong><span>Teori, rumus, dan contoh hitungan manual untuk Euclid, Bezout, Diophantine, dan CRT.</span></span>
+    {{ ui.icon("arrow-right", "icon learn-arrow") }}
+  </a>
+  <a class="learn-link" href="/tentang">
+    <span class="learn-icon">{{ ui.icon("info") }}</span>
+    <span><strong>Tentang Aplikasi</strong><span>Tujuan, topik KC-5, teknologi, dan cara DioSolve menjamin hasil yang benar.</span></span>
+    {{ ui.icon("arrow-right", "icon learn-arrow") }}
+  </a>
+</section>
+{% endblock %}

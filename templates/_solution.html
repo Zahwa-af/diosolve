@@ -1,0 +1,71 @@
+{#- Hasil penyelesaian: kartu jawaban akhir, alasan metode, langkah-langkah, dan kesimpulan.
+    Variabel: solution, edit_href -#}
+{% import "_macros.html" as ui %}
+<section class="results" id="hasil" aria-labelledby="hasil-title">
+  <div class="results-main">
+    <article class="answer{% if not solution.solvable %} is-fail{% endif %}"
+             data-copy="{{ (solution.problem + ['→'] + solution.answer + [''] + solution.conclusion)|join('\n') }}">
+      <header class="answer-head">
+        <h2 id="hasil-title">Jawaban Akhir</h2>
+        <span class="badge {{ 'badge-ok' if solution.solvable else 'badge-fail' }}">
+          {{ ui.icon("check-circle" if solution.solvable else "x-circle") }}{{ solution.headline }}
+        </span>
+      </header>
+      <div class="answer-body">
+        <div class="answer-problem">
+          <span class="answer-caption">Soal</span>
+          <div class="answer-problem-lines">{% for line in solution.problem %}<span>{{ line|m }}</span>{% endfor %}</div>
+        </div>
+        <div class="answer-main">
+          {% for line in solution.answer %}<span>{{ line|m }}</span>{% endfor %}
+        </div>
+        {% if solution.summary %}
+        <dl class="answer-facts">
+          {% for label, value in solution.summary %}
+          <div><dt>{{ label|m }}</dt><dd>{{ value|m }}</dd></div>
+          {% endfor %}
+        </dl>
+        {% endif %}
+        {% if solution.tip %}
+        <p class="tip">{{ ui.icon("bulb") }}<span>{{ solution.tip|m }}</span></p>
+        {% endif %}
+      </div>
+      <footer class="answer-actions">
+        <a class="btn btn-soft" href="#langkah-1">{{ ui.icon("arrow-down") }}Lihat {{ solution.steps|length }} langkah</a>
+        <button class="btn btn-ghost" type="button" data-action="copy">{{ ui.icon("copy") }}Salin jawaban</button>
+        <button class="btn btn-ghost" type="button" data-action="print">{{ ui.icon("printer") }}Cetak / PDF</button>
+        <a class="btn btn-ghost" href="{{ edit_href }}">{{ ui.icon("arrow-up") }}Ubah soal</a>
+      </footer>
+    </article>
+
+    <section class="card method" aria-labelledby="metode-title">
+      <h2 id="metode-title">{{ ui.icon("help") }}Mengapa metode ini?</h2>
+      {% for paragraph in solution.method %}<p>{{ paragraph|m }}</p>{% endfor %}
+    </section>
+
+    <section class="steps-section" aria-labelledby="langkah-title">
+      <div class="steps-head">
+        <h2 id="langkah-title">Langkah Penyelesaian</h2>
+        <button class="btn btn-ghost btn-sm" type="button" data-action="toggle-steps" aria-pressed="false">Ringkas semua</button>
+      </div>
+      <div class="steps">
+        {% for step in solution.steps %}{{ ui.render_step(step, loop.index) }}{% endfor %}
+      </div>
+    </section>
+
+    <section class="card conclusion{% if not solution.solvable %} is-fail{% endif %}" aria-labelledby="kesimpulan-title">
+      <h2 id="kesimpulan-title">{{ ui.icon("flag") }}Kesimpulan</h2>
+      <ul>{% for line in solution.conclusion %}<li>{{ line|m }}</li>{% endfor %}</ul>
+    </section>
+  </div>
+
+  <nav class="step-index" aria-label="Daftar langkah">
+    <p class="step-index-title">{{ ui.icon("list") }}Daftar langkah</p>
+    <ol>
+      {% for step in solution.steps %}
+      <li><a href="#langkah-{{ loop.index }}"{% if step.status == 'fail' %} class="is-fail"{% endif %}><span>{{ loop.index }}</span><span>{{ step.title|m }}</span></a></li>
+      {% endfor %}
+      <li><a href="#kesimpulan-title"><span>{{ ui.icon("flag") }}</span><span>Kesimpulan</span></a></li>
+    </ol>
+  </nav>
+</section>

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Panduan Materi{% endblock %}
+{% block content %}
+<header class="page-head">
+  <span class="page-icon">{{ ui.icon("book") }}</span>
+  <div>
+    <h1>Panduan Materi</h1>
+    <p>Ringkasan teori yang dipakai DioSolve, lengkap dengan rumus dan contoh hitungan manual. Contoh di halaman ini sama dengan contoh yang diuji otomatis.</p>
+  </div>
+</header>
+
+<div class="doc-layout">
+  <nav class="doc-toc" aria-label="Daftar isi">
+    <p class="doc-toc-title">{{ ui.icon("list") }}Daftar isi</p>
+    <ol>
+      <li><a href="#euclid">Algoritma Euclid</a></li>
+      <li><a href="#bezout">Identitas Bezout</a></li>
+      <li><a href="#diophantine">Persamaan Diophantine linear</a></li>
+      <li><a href="#kongruensi">Kongruensi &amp; invers modulo</a></li>
+      <li><a href="#crt">Chinese Remainder Theorem</a></li>
+      <li><a href="#crt-umum">CRT untuk modulus tidak relatif prima</a></li>
+      <li><a href="#membaca">Cara membaca hasil DioSolve</a></li>
+    </ol>
+  </nav>
+
+  <article class="doc">
+    <section id="euclid">
+      <h2>{{ ui.icon("divide") }}1. Algoritma Euclid</h2>
+      <p><strong>FPB</strong> (faktor persekutuan terbesar) dari dua bilangan bulat <var>a</var> dan <var>b</var> yang tidak keduanya nol adalah bilangan bulat positif terbesar yang membagi keduanya. Menghitungnya dengan mendaftar semua faktor lambat untuk bilangan besar. Algoritma Euclid jauh lebih cepat karena hanya memakai pembagian bersisa.</p>
+      <div class="theorem">
+        <p class="theorem-title">Lemma</p>
+        <p>Jika <var>a</var> = <var>q</var><var>b</var> + <var>r</var> dengan 0 ≤ <var>r</var> &lt; <var>b</var>, maka FPB(<var>a</var>, <var>b</var>) = FPB(<var>b</var>, <var>r</var>).</p>
+      </div>
+      <p>Alasannya, setiap pembagi bersama <var>a</var> dan <var>b</var> juga membagi <var>r</var> = <var>a</var> − <var>q</var><var>b</var>, dan sebaliknya. Jadi pembagian boleh diulang:</p>
+      <ol class="doc-steps">
+        <li>Bagi bilangan yang lebih besar dengan yang lebih kecil, catat sisanya.</li>
+        <li>Ganti pasangan (<var>a</var>, <var>b</var>) dengan (<var>b</var>, <var>r</var>).</li>
+        <li>Ulangi sampai sisanya 0. <strong>Sisa tak nol terakhir adalah FPB.</strong></li>
+      </ol>
+      <h3>Contoh: FPB(172, 20)</h3>
+      {{ ui.render_item(euclid_example.table()) }}
+      <p>Sisa tak nol terakhir adalah {{ euclid_example.gcd }}, jadi FPB(172, 20) = {{ euclid_example.gcd }}. Untuk bilangan negatif berlaku FPB(<var>a</var>, <var>b</var>) = FPB(|<var>a</var>|, |<var>b</var>|).</p>
+    </section>
+
+    <section id="bezout">
+      <h2>{{ ui.icon("merge") }}2. Identitas Bezout</h2>
+      <div class="theorem">
+        <p class="theorem-title">Teorema (Identitas Bezout)</p>
+        <p>Jika <var>a</var> dan <var>b</var> bilangan bulat yang tidak keduanya nol, maka ada bilangan bulat <var>u</var> dan <var>v</var> sehingga</p>
+        <p class="formula-block">{{ "a·u + b·v = FPB(a, b)."|m }}</p>
+      </div>
+      <p>Nilai <var>u</var> dan <var>v</var> dicari dengan <strong>substitusi balik</strong>: mulai dari langkah Euclid terakhir yang sisanya tidak nol, tulis sisa sebagai (yang dibagi) − <var>q</var> × (pembagi), lalu ganti sisa-sisa sebelumnya satu per satu sampai yang tersisa hanya <var>a</var> dan <var>b</var>.</p>
+      <h3>Contoh: menyatakan 4 sebagai kombinasi 172 dan 20</h3>
+      {{ ui.render_item({"kind": "chain", "lines": bezout_example.chain}) }}
+      <p>Jadi 4 = 2 × 172 + (−17) × 20, yaitu <var>u</var> = {{ bezout_example.u }} dan <var>v</var> = −{{ -bezout_example.v }}. Cek: 344 − 340 = 4.</p>
+      <p class="note">{{ ui.icon("bulb") }}<span><strong>Akibat penting:</strong> jika FPB(<var>a</var>, <var>m</var>) = 1, maka <var>a</var>·<var>u</var> + <var>m</var>·<var>v</var> = 1, sehingga <var>a</var>·<var>u</var> ≡ 1 (mod <var>m</var>). Artinya <var>u</var> adalah invers <var>a</var> modulo <var>m</var>. Fakta inilah yang dipakai CRT.</span></p>
+    </section>
+
+    <section id="diophantine">
+      <h2>{{ ui.icon("lattice") }}3. Persamaan Diophantine linear</h2>
+      <p>Persamaan Diophantine linear dua variabel berbentuk <var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>c</var>, dengan <var>a</var>, <var>b</var>, <var>c</var> bilangan bulat, dan yang dicari adalah pasangan bilangan <em>bulat</em> (<var>x</var>, <var>y</var>).</p>
+      <div class="theorem">
+        <p class="theorem-title">Teorema</p>
+        <p>Misalkan <var>d</var> = FPB(<var>a</var>, <var>b</var>). Persamaan <var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>c</var> memiliki solusi bulat <strong>jika dan hanya jika</strong> <var>d</var> | <var>c</var>. Jika (<var>x</var>₀, <var>y</var>₀) satu solusi, maka semua solusinya adalah</p>
+        <p class="formula-block">{{ "x = x₀ + (b/d)·t,   y = y₀ − (a/d)·t,   t ∈ ℤ."|m }}</p>
+      </div>
+      <h3>Langkah penyelesaian</h3>
+      <ol class="doc-steps">
+        <li>Hitung <var>d</var> = FPB(<var>a</var>, <var>b</var>) dengan Algoritma Euclid.</li>
+        <li>Periksa apakah <var>d</var> | <var>c</var>. Jika tidak, persamaan <strong>tidak punya solusi bulat</strong> karena ruas kiri selalu kelipatan <var>d</var>.</li>
+        <li>Dengan Identitas Bezout, cari <var>u</var>, <var>v</var> sehingga <var>a</var><var>u</var> + <var>b</var><var>v</var> = <var>d</var>.</li>
+        <li>Kalikan dengan <var>c</var>/<var>d</var>: <var>x</var>₀ = <var>u</var>·(<var>c</var>/<var>d</var>), <var>y</var>₀ = <var>v</var>·(<var>c</var>/<var>d</var>).</li>
+        <li>Tulis solusi umum dengan rumus di atas.</li>
+      </ol>
+      <h3>Contoh: 172<var>x</var> + 20<var>y</var> = 1000</h3>
+      <div class="math-lines">
+        <div class="math-line">{{ "d = FPB(172, 20) = 4, dan 4 | 1000"|m }}</div>
+        <div class="math-line">{{ "4 = 2 × 172 − 17 × 20"|m }}</div>
+        <div class="math-line">{{ "c/d = 250  ⇒  x₀ = 2 × 250 = 500,  y₀ = −17 × 250 = −4250"|m }}</div>
+        <div class="math-line">{{ "x = 500 + 5t,  y = −4250 − 43t,  t ∈ ℤ"|m }}</div>
+      </div>
+      <p>Satu-satunya solusi positif adalah (<var>x</var>, <var>y</var>) = (5, 7), diperoleh dari <var>t</var> = −99. <a href="/diophantine?a=172&amp;b=20&amp;c=1000#hasil">Lihat penyelesaian lengkapnya di solver {{ ui.icon("arrow-right") }}</a></p>
+      <p>Sebaliknya, 6<var>x</var> + 9<var>y</var> = 10 tidak punya solusi bulat: FPB(6, 9) = 3, sedangkan 10 bukan kelipatan 3. <a href="/diophantine?a=6&amp;b=9&amp;c=10#hasil">Coba di solver {{ ui.icon("arrow-right") }}</a></p>
+    </section>
+
+    <section id="kongruensi">
+      <h2>{{ ui.icon("cycle") }}4. Kongruensi dan invers modulo</h2>
+      <p>Untuk modulus <var>m</var> ≥ 2, kita menulis <var>a</var> ≡ <var>b</var> (mod <var>m</var>) jika <var>m</var> | (<var>a</var> − <var>b</var>), yaitu <var>a</var> dan <var>b</var> memiliki sisa yang sama bila dibagi <var>m</var>. Contoh: 23 ≡ 2 (mod 3) karena 23 − 2 = 21 = 7 × 3.</p>
+      <div class="theorem">
+        <p class="theorem-title">Invers modulo</p>
+        <p>Bilangan <var>y</var> disebut invers <var>a</var> modulo <var>m</var> jika <var>a</var>·<var>y</var> ≡ 1 (mod <var>m</var>). Invers ada jika dan hanya jika FPB(<var>a</var>, <var>m</var>) = 1, dan dicari dengan Algoritma Euclid + Identitas Bezout.</p>
+      </div>
+      <p>Contoh: invers 35 modulo 3. Karena 35 ≡ 2 (mod 3), cukup cari invers 2. Dari 3 = 1 × 2 + 1 diperoleh 1 = 1 × 3 − 1 × 2, jadi 2 × (−1) ≡ 1, dan −1 ≡ 2 (mod 3). Cek: 35 × 2 = 70 = 23 × 3 + 1.</p>
+    </section>
+
+    <section id="crt">
+      <h2>{{ ui.icon("cycle") }}5. Chinese Remainder Theorem (CRT)</h2>
+      <div class="theorem">
+        <p class="theorem-title">Teorema Sisa Cina</p>
+        <p>Jika <var>m</var>₁, <var>m</var>₂, …, <var>m</var>ₖ relatif prima sepasang-sepasang, maka sistem <var>x</var> ≡ <var>a</var>ᵢ (mod <var>m</var>ᵢ), <var>i</var> = 1, …, <var>k</var>, memiliki solusi tunggal modulo <var>M</var> = <var>m</var>₁<var>m</var>₂⋯<var>m</var>ₖ.</p>
+      </div>
+      <h3>Rumus konstruksi</h3>
+      <div class="formula">
+        <div>{{ "M = m₁ × m₂ × ⋯ × mₖ"|m }}</div>
+        <div>{{ "Mᵢ = M / mᵢ"|m }}</div>
+        <div>{{ "yᵢ ≡ Mᵢ⁻¹ (mod mᵢ)   (invers, dicari dengan Euclid + Bezout)"|m }}</div>
+        <div>{{ "x ≡ a₁M₁y₁ + a₂M₂y₂ + ⋯ + aₖMₖyₖ (mod M)"|m }}</div>
+      </div>
+      <p>Mengapa benar? Untuk kongruensi ke-<var>j</var>, setiap suku dengan <var>i</var> ≠ <var>j</var> memuat faktor <var>m</var>ⱼ sehingga ≡ 0 (mod <var>m</var>ⱼ), sedangkan <var>a</var>ⱼ<var>M</var>ⱼ<var>y</var>ⱼ ≡ <var>a</var>ⱼ·1 (mod <var>m</var>ⱼ).</p>
+      <h3>Contoh: <var>x</var> ≡ 2 (mod 3), <var>x</var> ≡ 3 (mod 5), <var>x</var> ≡ 2 (mod 7)</h3>
+      {{ ui.render_item({"kind": "table", "headers": ["i", "aᵢ", "mᵢ", "Mᵢ = 105/mᵢ", "yᵢ = Mᵢ⁻¹ mod mᵢ", "aᵢMᵢyᵢ"], "rows": crt_rows, "caption": ""}) }}
+      <p>Jumlahnya {{ crt_total }} ≡ {{ crt_example.data.x0 }} (mod {{ crt_example.data.modulus }}). Jadi <var>x</var> ≡ {{ crt_example.data.x0 }} (mod {{ crt_example.data.modulus }}), dengan solusi umum <var>x</var> = {{ crt_example.data.x0 }} + {{ crt_example.data.modulus }}<var>k</var>, <var>k</var> ∈ ℤ. <a href="/kongruensi?a=2&amp;m=3&amp;a=3&amp;m=5&amp;a=2&amp;m=7#hasil">Lihat langkah lengkap {{ ui.icon("arrow-right") }}</a></p>
+    </section>
+
+    <section id="crt-umum">
+      <h2>{{ ui.icon("merge") }}6. CRT untuk modulus tidak relatif prima</h2>
+      <p>Jika ada dua modulus yang FPB-nya lebih dari 1, rumus CRT di atas tidak bisa langsung dipakai karena invers <var>M</var>ᵢ tidak ada. Sistem seperti ini <em>bisa</em> punya solusi, bisa juga tidak.</p>
+      <div class="theorem">
+        <p class="theorem-title">Syarat keberadaan solusi</p>
+        <p>Sistem <var>x</var> ≡ <var>a</var>ᵢ (mod <var>m</var>ᵢ) punya solusi jika dan hanya jika <var>a</var>ᵢ ≡ <var>a</var>ⱼ (mod FPB(<var>m</var>ᵢ, <var>m</var>ⱼ)) untuk setiap pasangan <var>i</var>, <var>j</var>. Solusinya tunggal modulo KPK(<var>m</var>₁, …, <var>m</var>ₖ).</p>
+      </div>
+      <p>DioSolve lalu menggabungkan kongruensi satu per satu: dari <var>x</var> = <var>a</var> + <var>m</var><var>k</var>, substitusi ke kongruensi berikutnya menghasilkan <var>m</var><var>k</var> ≡ <var>b</var> − <var>a</var> (mod <var>n</var>), yang diselesaikan dengan Euclid dan Bezout.</p>
+      <ul class="doc-list">
+        <li><var>x</var> ≡ 1 (mod 4), <var>x</var> ≡ 3 (mod 6): FPB(4, 6) = 2 dan 2 | (3 − 1), maka solusinya <var>x</var> ≡ 9 (mod 12). <a href="/kongruensi?a=1&amp;m=4&amp;a=3&amp;m=6#hasil">Coba {{ ui.icon("arrow-right") }}</a></li>
+        <li><var>x</var> ≡ 1 (mod 4), <var>x</var> ≡ 2 (mod 6): kongruensi pertama memaksa <var>x</var> ganjil, kongruensi kedua memaksa <var>x</var> genap, jadi <strong>tidak ada solusi</strong>. <a href="/kongruensi?a=1&amp;m=4&amp;a=2&amp;m=6#hasil">Coba {{ ui.icon("arrow-right") }}</a></li>
+      </ul>
+    </section>
+
+    <section id="membaca">
+      <h2>{{ ui.icon("help") }}7. Cara membaca hasil DioSolve</h2>
+      <p>Setiap hasil diawali kartu <strong>Jawaban Akhir</strong>, lalu penjelasan mengapa metodenya dipilih, kemudian langkah-langkah bernomor. Setiap langkah memuat lima bagian:</p>
+      <dl class="parts-legend">
+        <div><dt>{{ ui.icon("bulb") }}Alasan</dt><dd>Mengapa langkah ini diperlukan dan teori apa yang mendasarinya.</dd></div>
+        <div><dt>{{ ui.icon("sigma") }}Rumus</dt><dd>Bentuk umum yang dipakai, ditulis dengan huruf.</dd></div>
+        <div><dt>{{ ui.icon("swap") }}Substitusi</dt><dd>Angka dari soal Anda yang dimasukkan ke rumus.</dd></div>
+        <div><dt>{{ ui.icon("calc") }}Perhitungan</dt><dd>Proses hitung lengkap: tabel Euclid, substitusi balik, pengecekan.</dd></div>
+        <div><dt>{{ ui.icon("check-circle") }}Hasil</dt><dd>Hasil langkah tersebut, yang dipakai pada langkah berikutnya.</dd></div>
+      </dl>
+      <p>Bagian <strong>Kesimpulan</strong> di akhir merangkum jawaban dalam kalimat. Gunakan tombol <strong>Cetak / PDF</strong> untuk menyimpan seluruh penyelesaian.</p>
+    </section>
+  </article>
+</div>
+{% endblock %}

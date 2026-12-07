@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Persamaan Diophantine{% endblock %}
+{% block content %}
+<header class="page-head">
+  <span class="page-icon">{{ ui.icon("lattice") }}</span>
+  <div>
+    <h1>Persamaan Diophantine</h1>
+    <p>Selesaikan <var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>c</var> untuk <var>x</var>, <var>y</var> bilangan bulat. Isi koefisiennya, lalu tekan <strong>Selesaikan</strong>.</p>
+  </div>
+</header>
+
+<section class="card solver-panel" aria-labelledby="form-title" id="soal">
+  <h2 id="form-title" class="sr-only">Masukkan persamaan</h2>
+  {{ ui.error_box(errors) }}
+  <form class="solver-form" method="get" action="/diophantine#hasil" novalidate data-solver="diophantine">
+    <div class="eq-inputs">
+      {%- for key, long, glue in [("a", "Koefisien ", "x +"), ("b", "Koefisien ", "y ="), ("c", "Konstanta ", "")] %}
+      <div class="field{% if key in error_fields %} has-error{% endif %}">
+        <label for="in-{{ key }}"><span class="label-long">{{ long }}</span><var>{{ key }}</var></label>
+        <input id="in-{{ key }}" name="{{ key }}" type="number" step="1" value="{{ values[key] }}"
+               placeholder="mis. {{ {'a': '172', 'b': '20', 'c': '1000'}[key] }}" autocomplete="off" required
+               data-label="{{ long }}{{ key }}" data-maxdigits="{{ max_digits }}"
+               {% if key in error_fields %}aria-invalid="true"{% endif %} aria-describedby="eq-help">
+      </div>
+      {%- if glue %}<span class="glue" aria-hidden="true">{{ glue|m }}</span>{% endif %}
+      {%- endfor %}
+    </div>
+    <p class="preview" id="eq-help">
+      <span class="preview-label">Persamaan:</span>
+      <output class="preview-math" data-preview="diophantine" for="in-a in-b in-c">{{ "ax + by = c"|m }}</output>
+    </p>
+    <p class="hint">Bilangan bulat positif, negatif, atau nol (maks. {{ max_digits }} digit). <var>a</var> dan <var>b</var> tidak boleh keduanya 0.</p>
+    <div class="form-actions">
+      <button class="btn btn-primary btn-lg" type="submit"><span class="spinner" aria-hidden="true"></span><span class="btn-label">Selesaikan</span>{{ ui.icon("arrow-right") }}</button>
+      <a class="btn btn-ghost" href="/diophantine">{{ ui.icon("reset") }}Reset</a>
+    </div>
+  </form>
+  <div class="examples">
+    <p class="examples-title">Coba contoh soal:</p>
+    <div class="example-chips">
+      {% for ex in examples %}
+      <a class="chip" href="/diophantine?{{ ex.query }}#hasil"><span class="chip-math">{{ ex.text|m }}</span><span class="chip-note">{{ ex.note }}</span></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if solution %}
+  {% set edit_href = "#soal" %}
+  {% include "_solution.html" %}
+{% elif not errors %}
+<section class="empty-state" aria-label="Belum ada hasil">
+  <div class="empty-icon">{{ ui.icon("calc") }}</div>
+  <p><strong>Hasil penyelesaian akan muncul di sini.</strong> Anda akan melihat jawaban akhir lebih dulu, lalu setiap langkah: Algoritma Euclid, pemeriksaan <var>d</var> | <var>c</var>, Identitas Bezout, solusi khusus, solusi umum, dan solusi positif.</p>
+</section>
+{% endif %}
+{% endblock %}

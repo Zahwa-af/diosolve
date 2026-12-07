@@ -1,0 +1,115 @@
+{#- Komponen tampilan yang dipakai bersama oleh semua halaman. -#}
+
+{% macro icon(name, cls="icon") -%}
+<svg class="{{ cls }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{{ ICONS[name] }}</svg>
+{%- endmacro %}
+
+{% macro logo_mark() -%}
+<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b6cff"/><stop offset="1" stop-color="#3d7bff"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="9" fill="url(#logo-grad)"/>
+  <path d="M7 25 25 7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <circle cx="10" cy="22" r="2.6" fill="#fff"/><circle cx="16" cy="16" r="2.6" fill="#fff"/><circle cx="22" cy="10" r="2.6" fill="#6ff0ff"/>
+  <circle cx="10" cy="10" r="1.2" fill="#fff" opacity=".6"/><circle cx="22" cy="22" r="1.2" fill="#fff" opacity=".6"/>
+</svg>
+{%- endmacro %}
+
+{#- Satu item perhitungan: paragraf, baris matematika, tabel, rantai persamaan, atau kelompok. -#}
+{% macro render_item(item) -%}
+  {%- if item.kind == "text" -%}
+  <p class="work-text">{{ item.text|m }}</p>
+  {%- elif item.kind == "math" -%}
+  <div class="math-lines">{% for line in item.lines %}<div class="math-line">{{ line|m }}</div>{% endfor %}</div>
+  {%- elif item.kind == "table" -%}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Tabel perhitungan">
+    <table class="data">
+      {%- set first_row = item.rows[0] if item.rows else [] %}
+      <thead><tr>{% for h in item.headers %}<th scope="col"{% if first_row[loop.index0] is defined and first_row[loop.index0] is numeric %} class="num"{% endif %}>{{ h|m }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {%- for row in item.rows %}
+        <tr>{% for cell in row %}{% if cell is string %}<td{% if cell is numeric %} class="num"{% endif %}>{{ cell|m }}</td>{% else %}<td>{% for part in cell %}<span class="cell-line">{{ part|m }}</span>{% endfor %}</td>{% endif %}{% endfor %}</tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  {%- if item.caption %}<p class="table-caption">{{ item.caption }}</p>{% endif -%}
+  {%- elif item.kind == "chain" -%}
+  <div class="chain">
+    {%- for line in item.lines %}
+    <div class="chain-row">
+      <span class="chain-lhs">{{ line.lhs|m }}</span><span class="chain-eq">=</span><span class="chain-rhs">{{ line.rhs|m }}</span><span class="chain-note">{{ line.note|m }}</span>
+    </div>
+    {%- endfor %}
+  </div>
+  {%- elif item.kind == "group" -%}
+  <div class="group">
+    <div class="group-head">
+      <span class="group-title">{{ item.title|m }}</span>
+      {%- if item.result %}<span class="chip chip-ok">{{ icon("check") }}<span>{{ item.result|m }}</span></span>{% endif %}
+    </div>
+    {% for sub in item.items %}{{ render_item(sub) }}{% endfor %}
+  </div>
+  {%- endif -%}
+{%- endmacro %}
+
+{#- Satu langkah penyelesaian: alasan, rumus, substitusi, perhitungan, hasil. -#}
+{% macro render_step(step, n) -%}
+<details class="step{% if step.status %} is-{{ step.status }}{% endif %}" id="langkah-{{ n }}" open>
+  <summary class="step-head">
+    <span class="step-num" aria-hidden="true">{{ n }}</span>
+    <span class="step-title"><span class="sr-only">Langkah {{ n }}: </span>{{ step.title|m }}</span>
+    {%- if step.status == "ok" %}<span class="step-flag is-ok" title="Berhasil">{{ icon("check-circle") }}<span class="sr-only">(berhasil)</span></span>
+    {%- elif step.status == "fail" %}<span class="step-flag is-fail" title="Tidak terpenuhi">{{ icon("x-circle") }}<span class="sr-only">(tidak terpenuhi)</span></span>{% endif %}
+    <span class="step-chevron">{{ icon("chevron-down") }}</span>
+  </summary>
+  <div class="step-body">
+    {%- if step.reason %}
+    <div class="part">
+      <div class="part-label">{{ icon("bulb") }}Alasan</div>
+      <div class="part-content"><p class="reason">{{ step.reason|m }}</p></div>
+    </div>
+    {%- endif %}
+    {%- if step.formula %}
+    <div class="part">
+      <div class="part-label">{{ icon("sigma") }}Rumus</div>
+      <div class="part-content"><div class="formula">{% for line in step.formula %}<div>{{ line|m }}</div>{% endfor %}</div></div>
+    </div>
+    {%- endif %}
+    {%- if step.substitution %}
+    <div class="part">
+      <div class="part-label">{{ icon("swap") }}Substitusi</div>
+      <div class="part-content"><div class="math-lines">{% for line in step.substitution %}<div class="math-line">{{ line|m }}</div>{% endfor %}</div></div>
+    </div>
+    {%- endif %}
+    {%- if step.work %}
+    <div class="part">
+      <div class="part-label">{{ icon("calc") }}Perhitungan</div>
+      <div class="part-content work">{% for item in step.work %}{{ render_item(item) }}{% endfor %}</div>
+    </div>
+    {%- endif %}
+    {%- if step.result %}
+    <div class="step-result{% if step.status == 'fail' %} is-fail{% elif step.status == 'ok' %} is-ok{% endif %}">
+      {{ icon("x-circle" if step.status == "fail" else "check-circle") }}
+      <div><span class="step-result-label">Hasil langkah {{ n }}</span><span class="step-result-text">{{ step.result|m }}</span></div>
+    </div>
+    {%- endif %}
+  </div>
+</details>
+{%- endmacro %}
+
+{#- Pesan kesalahan input dari server. -#}
+{% macro error_box(errors) -%}
+{% if errors %}
+<div class="alert alert-error" role="alert" id="server-errors" data-toast="{{ errors[0] }}">
+  {{ icon("alert") }}
+  <div>
+    <p class="alert-title">Input belum valid</p>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endif %}
+{%- endmacro %}

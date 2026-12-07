@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="error-page">
+  <p class="error-code">{{ code }}</p>
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <div class="form-actions">
+    <a class="btn btn-primary" href="/">{{ ui.icon("home") }}Ke Beranda</a>
+    <a class="btn btn-ghost" href="/diophantine">Persamaan Diophantine</a>
+    <a class="btn btn-ghost" href="/kongruensi">Sistem Kongruensi</a>
+  </div>
+</section>
+{% endblock %}
